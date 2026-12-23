@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两个五年账单对比：从十三五到十四五，国人消费结构如何转向</title>
+<meta name="description" content="基于国家统计局居民收支年度数据库，对比“十三五”与“十四五”两个五年周期，观察居民消费结构的十年变迁。">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --ink:#15375C;
+    --ink-2:#1F4C7A;
+    --ink-3:#3D6188;
+    --accent:#E39A2E;
+    --accent-deep:#C57C15;
+    --accent-soft:#FDF4E4;
+    --bg:#F6F7F9;
+    --line:#E6EBF1;
+    --text:#33475E;
+    --muted:#71849B;
+    --radius:18px;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html{ background:var(--bg); scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:transparent;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.95;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* 极淡的几何圆点 + 斜线底纹，不影响阅读 */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:
+      radial-gradient(circle, rgba(21,55,92,.06) 1px, transparent 1.15px),
+      radial-gradient(circle, rgba(227,154,46,.06) 1.2px, transparent 1.35px),
+      repeating-linear-gradient(135deg, rgba(21,55,92,.022) 0 1px, transparent 1px 90px);
+    background-size:24px 24px, 72px 72px, auto;
+    background-position:0 0, 36px 30px, 0 0;
+  }
+
+  /* ---------- 阅读进度条 ---------- */
+  .progress{
+    position:fixed; top:0; left:0; right:0;
+    height:3px; z-index:70;
+    background:rgba(21,55,92,.06);
+  }
+  .progress-bar{
+    height:100%; width:100%;
+    background:linear-gradient(90deg,var(--ink-2),#3E6FA3 55%,var(--accent));
+    transform:scaleX(0); transform-origin:0 50%;
+    transition:transform .12s linear;
+  }
+
+  /* ---------- 布局 ---------- */
+  .page{ max-width:1080px; margin:0 auto; padding:0 20px; }
+  .reading{ max-width:820px; margin:0 auto; width:100%; min-width:0; }
+
+  /* ---------- 顶部 Banner ---------- */
+  .banner{
+    position:relative; overflow:hidden;
+    background:linear-gradient(158deg,#FFFFFF 0%,#F2F7FC 58%,#FBF6EE 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .banner::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(circle at 1px 1px, rgba(21,55,92,.08) 1px, transparent 1.1px);
+    background-size:26px 26px; opacity:.5;
+  }
+  .banner::after{
+    content:""; position:absolute; right:-90px; top:-110px;
+    width:320px; height:320px; border-radius:50%;
+    border:1px solid rgba(227,154,46,.30);
+    box-shadow:inset 0 0 0 26px rgba(227,154,46,.05);
+    pointer-events:none;
+  }
+  .banner-inner{ position:relative; z-index:1; padding:58px 0 46px; }
+  @media (max-width:640px){ .banner-inner{ padding:42px 0 32px; } }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; letter-spacing:.18em; color:var(--ink-3);
+    background:rgba(255,255,255,.85); border:1px solid var(--line);
+    border-radius:999px; padding:6px 14px; margin:0 0 20px;
+  }
+  .eyebrow .dot{ width:6px;height:6px;border-radius:50%;background:var(--accent); }
+
+  h1{
+    font-size:clamp(1.55rem,4.2vw,2.5rem);
+    line-height:1.5; font-weight:800; letter-spacing:.01em;
+    color:var(--ink); margin:0 0 18px;
+  }
+  h1 .accent{ color:var(--accent-deep); position:relative; }
+  h1 .accent::after{
+    content:""; position:absolute; left:0; right:0; bottom:2px;
+    height:8px; border-radius:4px; z-index:-1;
+    background:linear-gradient(90deg, rgba(227,154,46,.30), rgba(227,154,46,.06));
+  }
+  .banner-sub{ color:var(--ink-3); font-size:15px; margin:0 0 18px; }
+  .banner-meta{
+    display:flex; flex-wrap:wrap; gap:8px 20px;
+    font-size:13px; color:var(--muted);
+    padding-top:16px; border-top:1px dashed #DDE5EE;
+  }
+  .banner-meta span{ display:inline-flex; align-items:center; gap:7px; }
+  .banner-meta i{ width:4px;height:14px;border-radius:2px;background:var(--accent);opacity:.75; }
+
+  /* ---------- 章节卡片 ---------- */
+  .section-card{
+    background:#fff; border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:30px 28px; margin-bottom:22px;
+    box-shadow:0 1px 2px rgba(21,55,92,.035);
+    transition:box-shadow .5s cubic-bezier(.4,0,.2,1), border-color .5s ease, transform .5s cubic-bezier(.4,0,.2,1);
+  }
+  .section-card:hover{
+    box-shadow:0 20px 44px -22px rgba(21,55,92,.28), 0 3px 10px rgba(21,55,92,.05);
+    border-color:#DCE6F1;
+    transform:translateY(-2px);
+  }
+  @media (max-width:640px){
+    .section-card{ padding:22px 18px; margin-bottom:16px; border-radius:16px; }
+  }
+
+  .sec-title{
+    display:flex; align-items:flex-start; gap:12px;
+    font-size:clamp(1.06rem,2.4vw,1.3rem);
+    font-weight:800; color:var(--ink); line-height:1.65;
+    margin:0 0 6px; letter-spacing:.01em;
+  }
+  .sec-num{
+    flex:none; font-size:12px; font-weight:700; letter-spacing:.06em;
+    color:var(--accent-deep); background:var(--accent-soft);
+    border:1px solid #F3E2C5; border-radius:8px;
+    padding:3px 8px; margin-top:7px; font-variant-numeric:tabular-nums;
+  }
+  .sec-rule{
+    height:3px; width:44px; border-radius:3px;
+    background:linear-gradient(90deg,var(--accent),rgba(227,154,46,.15));
+    margin:10px 0 20px;
+  }
+
+  .prose p{ margin:0 0 16px; font-size:16px; color:var(--text); }
+  .prose p:last-child{ margin-bottom:0; }
+
+  .lead{
+    font-size:16.5px; color:var(--ink-3);
+    padding-left:16px; border-left:3px solid rgba(227,154,46,.65);
+  }
+
+  /* ---------- 数据速览（仅使用正文已明确给出的口径数字） ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px; margin-top:24px; padding-top:22px;
+    border-top:1px dashed #E3EAF2;
+  }
+  @media (max-width:560px){ .stats{ grid-template-columns:1fr; gap:10px; } }
+  .stat{
+    background:linear-gradient(180deg,#FBFCFE,#F4F8FC);
+    border:1px solid #E7EEF6; border-radius:14px; padding:14px 16px;
+    transition:box-shadow .5s ease, border-color .5s ease, transform .5s ease;
+  }
+  .stat:hover{ box-shadow:0 14px 28px -18px rgba(21,55,92,.35); border-color:#D9E5F2; transform:translateY(-2px); }
+  .stat .val{
+    display:flex; align-items:baseline; gap:4px;
+    font-size:1.6rem; font-weight:800; color:var(--ink);
+    font-variant-numeric:tabular-nums; line-height:1.3; letter-spacing:-.01em;
+  }
+  .stat .val .unit{ font-size:13px; font-weight:600; color:var(--accent-deep); }
+  .stat .cap{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.6; }
+
+  /* ---------- 图表卡片 ---------- */
+  .figure-card{
+    background:#fff; border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px 18px 14px;
+    margin:0 0 22px;
+    box-shadow:0 2px 10px rgba(21,55,92,.05);
+    transition:box-shadow .5s ease, border-color .5s ease, transform .5s ease;
+  }
+  .figure-card:hover{
+    box-shadow:0 20px 42px -22px rgba(21,55,92,.30);
+    border-color:#DCE6F1; transform:translateY(-2px);
+  }
+  @media (max-width:640px){ .figure-card{ padding:12px 12px 10px; margin-bottom:16px; } }
+
+  .chart-frame{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    min-height:200px; padding:8px;
+    border-radius:12px; border:1px solid #E9EFF6;
+    background:linear-gradient(180deg,#FBFCFE,#F2F6FA);
+    cursor:zoom-in; overflow:hidden;
+    transition:box-shadow .5s ease, border-color .5s ease;
+  }
+  .chart-frame:hover{ box-shadow:0 14px 30px -20px rgba(21,55,92,.4); border-color:#D8E4F1; }
+  .chart-frame img{
+    display:block; width:100%; max-width:100%; height:auto;
+    max-height:520px; object-fit:contain;
+    border-radius:8px; background:#fff;
+    transition:transform .6s cubic-bezier(.4,0,.2,1);
+  }
+  .chart-frame:hover img{ transform:scale(1.006); }
+  .chart-ph{
+    display:none; position:absolute; inset:0;
+    align-items:center; justify-content:center; flex-direction:column;
+    color:#9FB0C3; font-size:13px; letter-spacing:.05em;
+    text-align:center; padding:20px; line-height:1.8;
+  }
+  .chart-ph small{ display:block; font-size:11px; opacity:.85; }
+  .chart-frame.is-empty{ cursor:default; }
+  .chart-frame.is-empty .chart-ph{ display:flex; }
+  .chart-frame.is-empty:hover img{ transform:none; }
+
+  .zoom-chip{
+    position:absolute; right:12px; bottom:12px;
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11.5px; color:var(--ink-2);
+    background:rgba(255,255,255,.93); border:1px solid #E2EAF3;
+    border-radius:999px; padding:5px 11px;
+    opacity:0; transform:translateY(4px);
+    transition:opacity .4s ease, transform .4s ease;
+    pointer-events:none;
+  }
+  .chart-frame:hover .zoom-chip{ opacity:1; transform:none; }
+  .chart-frame.is-empty .zoom-chip{ display:none; }
+
+  .figure-cap{ margin-top:12px; font-size:13px; color:var(--ink-3); line-height:1.75; }
+  .figure-cap b{ color:var(--accent-deep); font-weight:700; margin-right:6px; }
+  .cap-src{ display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* ---------- 案例 / 专家解读：可折叠卡片 ---------- */
+  .fold-card{
+    margin:24px 0 4px;
+    border-radius:16px;
+    background:linear-gradient(180deg,#FFF9EF,#FDF3E2);
+    border:1px solid #F5E3C6; border-left:4px solid var(--accent);
+    transition:box-shadow .5s ease, transform .5s ease;
+  }
+  .fold-card:hover{ box-shadow:0 18px 38px -24px rgba(197,124,21,.5); transform:translateY(-2px); }
+
+  .fold-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:18px 18px 18px 20px;
+  }
+  .fold-tag{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:11.5px; font-weight:700; letter-spacing:.12em;
+    color:var(--accent-deep); margin-bottom:6px;
+  }
+  .fold-tag::before{ content:""; width:16px; height:2px; border-radius:2px; background:var(--accent); }
+  .fold-title{ margin:0; font-size:16.5px; font-weight:800; color:var(--ink); line-height:1.55; }
+  .fold-sub{ margin:4px 0 0; font-size:12.5px; color:#9A7C46; line-height:1.6; }
+
+  .fold-btn{
+    flex:none;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:44px; min-width:88px;
+    padding:9px 16px;
+    border-radius:999px;
+    background:rgba(255,255,255,.85);
+    border:1px solid #EBD6AE;
+    color:var(--accent-deep);
+    font-size:13px; font-weight:600; font-family:inherit;
+    cursor:pointer;
+    transition:background .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .fold-btn:hover{ background:#fff; border-color:var(--accent); box-shadow:0 8px 18px -12px rgba(197,124,21,.8); }
+  .fold-btn svg{ transition:transform .45s cubic-bezier(.4,0,.2,1); }
+  .fold-card.is-collapsed .fold-btn svg{ transform:rotate(-180deg); }
+
+  .fold-body{
+    overflow:hidden;
+    max-height:2000px;
+    opacity:1;
+    transition:max-height .5s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+  }
+  .fold-card.is-collapsed .fold-body{ opacity:0; }
+  .fold-inner{ padding:0 20px 20px; }
+  .fold-inner p{ margin:0 0 12px; font-size:15px; color:#5A4B33; line-height:1.9; }
+  .fold-inner p:last-child{ margin-bottom:0; }
+  .fold-card.is-collapsed .fold-head{ padding-bottom:18px; }
+
+  @media (max-width:560px){
+    .fold-head{ padding:16px 14px 16px 16px; gap:10px; }
+    .fold-inner{ padding:0 16px 18px; }
+    .fold-title{ font-size:15.5px; }
+    .fold-btn{ min-width:80px; padding:9px 13px; }
+  }
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    padding:30px 0 70px; margin-top:6px;
+    border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--muted); line-height:1.9;
+  }
+  footer .f-title{ font-size:13px; color:var(--ink-2); font-weight:700; margin-bottom:6px; }
+
+  /* ---------- 回到顶部 ---------- */
+  .to-top{
+    position:fixed; right:20px; bottom:24px; z-index:60;
+    width:52px; height:52px; border-radius:50%;
+    background:#fff; border:1px solid var(--line); color:var(--ink-2);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 30px -16px rgba(21,55,92,.55);
+    cursor:pointer;
+    opacity:0; visibility:hidden; transform:translateY(12px);
+    transition:opacity .45s ease, transform .45s ease, visibility .45s ease, background .35s ease, color .35s ease, border-color .35s ease;
+  }
+  .to-top.is-visible{ opacity:1; visibility:visible; transform:none; }
+  .to-top:hover{ background:var(--accent-soft); color:var(--accent-deep); border-color:#F0DFC1; }
+
+  /* ---------- 图表灯箱 ---------- */
+  .lightbox{
+    position:fixed; inset:0; z-index:80;
+    display:flex; align-items:center; justify-content:center;
+    padding:18px;
+    opacity:0; pointer-events:none;
+    transition:opacity .38s ease;
+  }
+  .lightbox.is-open{ opacity:1; pointer-events:auto; }
+  .lightbox-backdrop{
+    position:absolute; inset:0;
+    background:rgba(14,28,44,.68);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  }
+  .lightbox-panel{
+    position:relative; width:100%; max-width:1040px; max-height:90vh;
+    display:flex; flex-direction:column; gap:10px;
+    padding:14px; background:#fff; border-radius:18px;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.6);
+    transform:scale(.965);
+    transition:transform .38s cubic-bezier(.4,0,.2,1);
+  }
+  .lightbox.is-open .lightbox-panel{ transform:none; }
+  .lightbox-img-wrap{
+    flex:1; min-height:0;
+    display:flex; align-items:center; justify-content:center;
+    background:#F6F8FB; border-radius:10px; overflow:hidden;
+  }
+  .lightbox-img-wrap img{
+    display:block; max-width:100%; max-height:70vh;
+    width:auto; height:auto; object-fit:contain;
+  }
+  .lightbox-note{ font-size:12.5px; color:var(--ink-3); text-align:center; line-height:1.7; padding:0 8px; }
+  .lightbox-hint{ font-size:11.5px; color:#9AAABD; text-align:center; }
+  .lightbox-close{
+    position:absolute; right:10px; top:10px; z-index:2;
+    width:40px; height:40px; border-radius:50%;
+    background:rgba(21,55,92,.6); border:1px solid rgba(255,255,255,.35);
+    color:#fff; font-size:16px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:background .3s ease;
+  }
+  .lightbox-close:hover{ background:rgba(197,124,21,.85); }
+  @media (max-width:640px){ .lightbox-panel{ padding:10px; } .lightbox{ padding:12px; } }
+
+  /* ---------- 入场动画 ---------- */
+  .reveal{ opacity:0; transform:translateY(16px); }
+  .reveal.in{ opacity:1; transform:none; transition:opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+  .section-card.reveal.in:hover, .figure-card.reveal.in:hover{ transform:translateY(-2px); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition-duration:.01ms !important; animation-duration:.01ms !important; }
+    .reveal{ opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 阅读进度条 -->
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- ================= 报告 Banner ================= -->
+<header class="banner">
+  <div class="page">
+    <div class="reading">
+      <div class="banner-inner">
+        <p class="eyebrow"><span class="dot"></span>数据新闻 · 居民消费结构十年观察</p>
+        <h1>两个五年账单对比：从十三五到十四五，<span class="accent">国人消费结构如何转向</span></h1>
+        <p class="banner-sub">十年跨度 · 八大类消费 · 城乡与服务性消费视角</p>
+        <div class="banner-meta">
+          <span><i></i>数据来源：国家统计局居民收支年度数据库</span>
+          <span><i></i>观察周期：2016—2025</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 正文 ================= -->
+<div class="page">
+  <main class="reading pt-8">
+
+    <!-- 导语 -->
+    <section class="section-card" id="intro">
+      <div class="prose">
+        <p class="lead">消费新闻的价值，不一定来自剧烈的数据波动。从2016—2020年“十三五”，到2021—2025年“十四五”，十年跨度里，居民消费总支出稳步上涨是长期趋势。但比起单纯变多的支出金额，各类消费占比此消彼长的结构性变化，更能反映普通人需求重心的转移。</p>
+        <p>本文数据全部来源于国家统计局居民收支年度数据库，完整对比两个五年周期，透过统计数字，看见老百姓花钱方式的渐进变迁。</p>
+      </div>
+
+      <!-- 数据速览：仅使用正文明确给出的口径（十年、八大类、两个五年），不推算任何统计数值 -->
+      <div class="stats">
+        <div class="stat">
+          <div class="val"><span data-count="10" data-decimals="0">0</span><span class="unit">年</span></div>
+          <div class="cap">观察跨度：2016—2025</div>
+        </div>
+        <div class="stat">
+          <div class="val"><span data-count="8" data-decimals="0">0</span><span class="unit">大类</span></div>
+          <div class="cap">居民消费支出分类口径</div>
+        </div>
+        <div class="stat">
+          <div class="val"><span data-count="2" data-decimals="0">0</span><span class="unit">个</span></div>
+          <div class="cap">五年周期完整对比</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图1 -->
+    <figure class="figure-card">
+      <div class="chart-frame" data-lightbox data-caption="图1　2016—2025全国居民人均消费支出十年走势">
+        <span class="chart-ph">图1　2016—2025全国居民人均消费支出十年走势<small>images/chart1.png</small></span>
+        <img src="images/chart1.png" alt="图1：2016—2025全国居民人均消费支出十年走势" loading="lazy">
+        <span class="zoom-chip">点击查看大图</span>
+      </div>
+      <figcaption class="figure-cap">
+        <b>图1</b>2016—2025全国居民人均消费支出十年走势
+        <span class="cap-src">数据来源：国家统计局居民收支年度数据库。</span>
+      </figcaption>
+    </figure>
+
+    <!-- 一、总量 -->
+    <section class="section-card" id="s1">
+      <h2 class="sec-title"><span class="sec-num">01</span><span>一、总量：十年稳步扩容，两个五年节奏不同</span></h2>
+      <div class="sec-rule"></div>
+      <div class="prose">
+        <p>从总量上看，居民人均消费支出整体向上，十年间消费盘子持续扩大。“十三五”前期保持稳定增长，2020年受疫情冲击，人均消费支出出现明显回调；进入“十四五”阶段后，居民消费重回持续增长通道。</p>
+        <p>总额增长是经济发展带来的必然结果，但只看消费总金额，很难读懂大众消费观念的真实转变。真正值得关注的，是家庭口袋里的钱，如何在不同消费门类之间重新分配。</p>
+      </div>
+    </section>
+
+    <!-- 图2 -->
+    <figure class="figure-card">
+      <div class="chart-frame" data-lightbox data-caption="图2　2020、2025八大类消费支出金额对比">
+        <span class="chart-ph">图2　2020、2025八大类消费支出金额对比<small>images/chart2.png</small></span>
+        <img src="images/chart2.png" alt="图2：2020、2025八大类消费支出金额对比" loading="lazy">
+        <span class="zoom-chip">点击查看大图</span>
+      </div>
+      <figcaption class="figure-cap">
+        <b>图2</b>2020、2025八大类消费支出金额对比
+        <span class="cap-src">数据来源：国家统计局居民收支年度数据库。</span>
+      </figcaption>
+    </figure>
+
+    <!-- 二、结构迁移 -->
+    <section class="section-card" id="s2">
+      <h2 class="sec-title"><span class="sec-num">02</span><span>二、结构迁移：生存消费占比收缩，发展型消费持续扩容</span></h2>
+      <div class="sec-rule"></div>
+      <div class="prose">
+        <p>居民消费划分为食品烟酒、衣着、居住、生活用品及服务、交通通信、教育文化娱乐、医疗保健、其他用品及服务八大类。</p>
+        <p>对比两个五年收官节点可以看到：食品烟酒这类基础生存消费，绝对支出金额依然上涨，但消费占比持续下滑，恩格尔系数稳步下降。交通通信、教育文化娱乐、医疗保健等发展享受型消费占比逐年提升，服务性消费成为拉动消费转型最主要的动力。</p>
+        <p>堆叠面积图直观展现这一缓慢变化：代表衣食等基础生存消费的区域逐步收窄，健康、文娱、出行相关消费板块不断扩张。</p>
+      </div>
+
+      <!-- 案例：可折叠卡片 -->
+      <div class="fold-card" data-fold>
+        <div class="fold-head">
+          <div>
+            <div class="fold-tag">案例</div>
+            <h3 class="fold-title">微观片段</h3>
+            <p class="fold-sub">家住中部小城的张女士</p>
+          </div>
+          <button type="button" class="fold-btn" data-fold-btn aria-expanded="true" aria-controls="caseBody">
+            <span class="fold-label">收起</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="fold-body" id="caseBody" data-fold-body>
+          <div class="fold-inner">
+            <p>家住中部小城的张女士对此深有体会：家庭日常吃饭买菜开销每年都在增加，但占家庭总开销的比重越来越小；更多预算被分配到体检就医、亲子出游、观影研学这类过去“可有可无”的享受发展类消费上。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图3 -->
+    <figure class="figure-card">
+      <div class="chart-frame" data-lightbox data-caption="图3　2016‑2025八大类消费占比变化">
+        <span class="chart-ph">图3　2016‑2025八大类消费占比变化<small>images/chart3.png</small></span>
+        <img src="images/chart3.png" alt="图3：2016‑2025八大类消费占比变化" loading="lazy">
+        <span class="zoom-chip">点击查看大图</span>
+      </div>
+      <figcaption class="figure-cap">
+        <b>图3</b>2016‑2025八大类消费占比变化
+        <span class="cap-src">数据来源：国家统计局居民收支年度数据库。</span>
+      </figcaption>
+    </figure>
+
+    <!-- 三、城乡分化 -->
+    <section class="section-card" id="s3">
+      <h2 class="sec-title"><span class="sec-num">03</span><span>三、城乡分化：消费转型节奏不一，农村追赶潜力突出</span></h2>
+      <div class="sec-rule"></div>
+      <div class="prose">
+        <p>消费结构转型在城乡之间并不同步。城镇居民更早完成向服务型消费的转向，服务消费占比长期处于高位。</p>
+        <p>农村居民虽然衣食等基础消费占比依旧更高，但十年间服务消费提升速度快于城镇，城乡消费结构的差距持续收敛。下沉市场不再只追求吃饱穿暖，乡村文旅、短途出行、线上家政等新消费需求不断释放，成为国内消费增长的重要增量。</p>
+      </div>
+    </section>
+
+    <!-- 图4 -->
+    <figure class="figure-card">
+      <div class="chart-frame" data-lightbox data-caption="图4　2020、2025城乡居民服务性消费占比对比">
+        <span class="chart-ph">图4　2020、2025城乡居民服务性消费占比对比<small>images/chart4.png</small></span>
+        <img src="images/chart4.png" alt="图4：2020、2025城乡居民服务性消费占比对比" loading="lazy">
+        <span class="zoom-chip">点击查看大图</span>
+      </div>
+      <figcaption class="figure-cap">
+        <b>图4</b>2020、2025城乡居民服务性消费占比对比
+        <span class="cap-src">数据来源：国家统计局居民收支年度数据库。</span>
+      </figcaption>
+    </figure>
+
+    <!-- 四、专家解读 -->
+    <section class="section-card" id="s4">
+      <h2 class="sec-title"><span class="sec-num">04</span><span>四、专家解读：消费升级是渐进过程，机遇与约束并存</span></h2>
+      <div class="sec-rule"></div>
+      <div class="prose">
+        <p>国家统计局“十四五”民生成就报告指出，我国居民消费结构持续优化，发展型、服务性消费占比稳步提高，居民需求走向多样化、品质化。</p>
+      </div>
+
+      <!-- 专家解读：可折叠卡片 -->
+      <div class="fold-card" data-fold>
+        <div class="fold-head">
+          <div>
+            <div class="fold-tag">专家解读</div>
+            <h3 class="fold-title">郭丽岩</h3>
+            <p class="fold-sub">中国宏观经济研究院研究员</p>
+          </div>
+          <button type="button" class="fold-btn" data-fold-btn aria-expanded="true" aria-controls="expertBody">
+            <span class="fold-label">收起</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="fold-body" id="expertBody" data-fold-body>
+          <div class="fold-inner">
+            <p>中国宏观经济研究院研究员郭丽岩分析：随着居民收入提升、市场供给不断丰富，国内消费正从生存型消费转向发展享受型、由物质消费向服务消费升级。这种转变属于长期趋势，是渐进发生的，不会出现剧烈突变。</p>
+            <p>同时她也提到，消费升级并非单向加速，居民收入预期、生活成本，也会约束家庭的消费选择，不同群体之间消费升级节奏存在差异。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、结语 -->
+    <section class="section-card" id="s5">
+      <h2 class="sec-title"><span class="sec-num">05</span><span>五、结语</span></h2>
+      <div class="sec-rule"></div>
+      <div class="prose">
+        <p>跨越“十三五”“十四五”两个五年，这份十年消费账单告诉我们：消费变迁的核心，不只是人们花出去的钱变多，更是花钱的结构发生改变。生存型消费比重持续降低，健康、文化、体验类发展型消费占比不断走高。</p>
+        <p>这种潜移默化的数字变化，是居民生活水平提升的缩影，也预示未来国内消费市场，将持续向着服务化、高品质方向演进。</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="f-title">数据说明</div>
+      <p class="mb-2">本文数据全部来源于国家统计局居民收支年度数据库，正文未给出的具体统计数值不作推算与补充。</p>
+      <p class="m-0">本页面为纯静态数据新闻报告，图表可点击查看大图；“案例”“专家解读”卡片支持收起与展开。</p>
+    </footer>
+
+  </main>
+</div>
+
+<!-- 回到顶部 -->
+<button type="button" class="to-top" id="toTop" aria-label="回到顶部" title="回到顶部">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+
+<!-- 图表灯箱 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图表大图预览">
+  <div class="lightbox-backdrop"></div>
+  <div class="lightbox-panel">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭大图">✕</button>
+    <div class="lightbox-img-wrap"><img id="lightboxImg" src="" alt=""></div>
+    <div class="lightbox-note" id="lightboxCap"></div>
+    <div class="lightbox-hint">点击空白区域或按 Esc 关闭</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. 阅读进度条 + 回到顶部 */
+  var progressBar = document.getElementById('progressBar');
+  var toTop = document.getElementById('toTop');
+
+  function syncScroll() {
+    var doc = document.documentElement;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var max = doc.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.min(y / max, 1) : 0;
+    progressBar.style.transform = 'scaleX(' + ratio + ')';
+    toTop.classList.toggle('is-visible', y > 400);
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      syncScroll();
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  toTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  /* 2. 图表灯箱：点击空白区域 / 关闭按钮 / Esc 关闭 */
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxCap = document.getElementById('lightboxCap');
+  var lightboxClose = document.getElementById('lightboxClose');
+
+  function openLightbox(src, caption) {
+    lightboxImg.src = src;
+    lightboxImg.alt = caption || '图表大图';
+    lightboxCap.textContent = caption || '';
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    window.setTimeout(function () {
+      if (!lightbox.classList.contains('is-open')) lightboxImg.src = '';
+    }, 400);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chart-frame'), function (frame) {
+    var img = frame.querySelector('img');
+    if (!img) return;
+
+    img.addEventListener('error', function () {
+      frame.classList.add('is-empty');
+      img.style.visibility = 'hidden';
+      img.style.height = '0';
+    });
+    img.addEventListener('load', function () {
+      frame.classList.remove('is-empty');
+    });
+
+    frame.addEventListener('click', function () {
+      if (frame.classList.contains('is-empty')) return;
+      openLightbox(img.getAttribute('src'), frame.getAttribute('data-caption'));
+    });
+  });
+
+  lightbox.addEventListener('click', function (e) {
+    if (e.target !== lightboxImg) closeLightbox();
+  });
+  lightboxClose.addEventListener('click', function (e) {
+    e.stopPropagation();
+    closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+  });
+
+  /* 3. 案例 / 专家解读 卡片收起与展开（默认展开，收起保留标题） */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fold]'), function (card) {
+    var btn = card.querySelector('[data-fold-btn]');
+    var body = card.querySelector('[data-fold-body]');
+    var label = btn.querySelector('.fold-label');
+    if (!btn || !body) return;
+
+    function setExpandedHeight() {
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+    setExpandedHeight();
+
+    btn.addEventListener('click', function () {
+      var collapsed = card.classList.toggle('is-collapsed');
+      if (collapsed) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        void body.offsetHeight;
+        body.style.maxHeight = '0px';
+        label.textContent = '展开';
+        btn.setAttribute('aria-expanded', 'false');
+      } else {
+        setExpandedHeight();
+        label.textContent = '收起';
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (!card.classList.contains('is-collapsed')) setExpandedHeight();
+    });
+  });
+
+  /* 4. 关键数字增长动画（仅对正文明确给出的数字启用） */
+  var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+
+  function formatNum(value, decimals) {
+    if (decimals > 0) return value.toFixed(decimals);
+    return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function runCounter(el) {
+    if (el.dataset.done === '1') return;
+    el.dataset.done = '1';
+
+    var target = parseFloat(el.getAttribute('data-count'));
+    var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    if (isNaN(target)) return;
+
+    if (reduceMotion) {
+      el.textContent = formatNum(target, decimals);
+      return;
+    }
+
+    var duration = 1300;
+    var start = null;
+
+    function step(now) {
+      if (start === null) start = now;
+      var p = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatNum(target * eased, decimals);
+      if (p < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        el.textContent = formatNum(target, decimals);
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var counterObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4, rootMargin: '0px 0px -30px 0px' });
+    counters.forEach(function (el) { counterObserver.observe(el); });
+  } else {
+    counters.forEach(runCounter);
+  }
+
+  /* 5. 卡片柔和入场 */
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var revealItems = Array.prototype.slice.call(document.querySelectorAll('.section-card, .figure-card'));
+    revealItems.forEach(function (el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+    revealItems.forEach(function (el) { revealObserver.observe(el); });
+  }
+
+  /* 6. 初始化 */
+  syncScroll();
+  window.addEventListener('load', function () {
+    syncScroll();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fold]'), function (card) {
+      if (card.classList.contains('is-collapsed')) return;
+      var body = card.querySelector('[data-fold-body]');
+      if (body) body.style.maxHeight = body.scrollHeight + 'px';
+    });
+  });
+})();
+</script>
+</body>
+</html>
